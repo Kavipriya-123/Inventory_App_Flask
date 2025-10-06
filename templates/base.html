@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Inventory Management System</h1>
+            <nav>
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('products') }}">Products</a>
+                <a href="{{ url_for('locations') }}">Locations</a>
+                <a href="{{ url_for('movements') }}">Movements</a>
+                <a href="{{ url_for('balance') }}">Balance Report</a>
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <main>
+            {% block content %}
+            <!-- Dashboard Content -->
+            <div class="dashboard">
+                <div class="form-section">
+                    <h2>Inventory Dashboard</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total Products</h3>
+                            <div class="stat-number">{{ total_products or 0 }}</div>
+                            <a href="{{ url_for('products') }}" class="btn">View Products</a>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <h3>Total Locations</h3>
+                            <div class="stat-number">{{ total_locations or 0 }}</div>
+                            <a href="{{ url_for('locations') }}" class="btn">View Locations</a>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <h3>Total Movements</h3>
+                            <div class="stat-number">{{ total_movements or 0 }}</div>
+                            <a href="{{ url_for('movements') }}" class="btn">View Movements</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-section">
+                    <h3>Recent Product Movements</h3>
+                    {% if recent_movements %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Product</th>
+                                <th>From Location</th>
+                                <th>To Location</th>
+                                <th>Quantity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in recent_movements %}
+                            <tr>
+                                <td>{{ movement.timestamp[:16] }}</td>
+                                <td>{{ movement.product_name }}</td>
+                                <td>{{ movement.from_location_name or 'N/A' }}</td>
+                                <td>{{ movement.to_location_name or 'N/A' }}</td>
+                                <td>{{ movement.qty }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p>No recent movements found.</p>
+                    {% endif %}
+                    <div style="margin-top: 15px;">
+                        <a href="{{ url_for('movements') }}" class="btn">View All Movements</a>
+                        <a href="{{ url_for('balance') }}" class="btn">View Balance Report</a>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Quick Actions</h3>
+                    <div class="quick-actions">
+                        <a href="{{ url_for('products') }}" class="btn">Add New Product</a>
+                        <a href="{{ url_for('locations') }}" class="btn">Add New Location</a>
+                        <a href="{{ url_for('movements') }}" class="btn">Create Movement</a>
+                        <a href="{{ url_for('balance') }}" class="btn">View Inventory Balance</a>
+                    </div>
+                </div>
+            </div>
+            {% endblock %}
+        </main>
+    </div>
+</body>
+</html>
